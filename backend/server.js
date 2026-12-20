@@ -1,9 +1,12 @@
 import express from 'express';
 import { getUserById, upsertUser } from "./database/users.js";
 import {fetchUserByUsername, fetchUserInventory} from "./services/roblox.js"
+import { syncUserInventory, getInventoryCount, getInventoryByBodyRegion, getInventoryByCategory, getInventoryCategoriesByRegion } from './database/inventory.js';
 
 const app = express();
 const port = 3000;
+
+const validRegions = new Set(['HEAD', 'TORSO', 'LEGS', 'OTHER'])
 
 app.use(express.json());
 
@@ -24,7 +27,12 @@ app.post('/api/users/sync', async (request, response) => {
     upsertUser(user);
     const userById = getUserById(user.id);
 
-    return response.status(200).json(userById);
+    const inventory = await fetchUserInventory(user.id);
+    syncUserInventory(user.id, inventory)
+
+    const invCount = getInventoryCount(user.id);
+
+    return response.status(200).json({'user' : userById, 'inventoryCount' : invCount});
 
   } catch (error) {
     if (error.message === 'User does not exist') {
@@ -36,6 +44,54 @@ app.post('/api/users/sync', async (request, response) => {
   }
 });
 
+const validateUser = function (request, response, next) {
+  const userIdString = request.params.userId;
+  const userId = Number(userIdString);
+  if (!Number.isSafeInteger(userId) || userId <= 0 ) {
+      return response.status(400).json({ error: 'UserId is invalid' });
+  }
+
+  const user = getUserById(userId);
+
+  if (user == undefined) {
+      return response.status(404).json({ error: 'User not found' });
+  }
+
+  request.user = user;
+  next();
+}
+
+
+app.get('/api/users/:userId/analytics/', validateUser, (request, response) => {
+  try {
+    const invCount = getInventoryCount(request.user.user_id);
+    const invByCat = getInventoryByCategory(request.user.user_id);
+    const invByRegion = getInventoryByBodyRegion(request.user.user_id);
+
+    return response.status(200).json({'user' : request.user, 'inventoryCount' : invCount, 'inventoryByCategory' : invByCat, 'inventoryByBodyRegion' : invByRegion});
+
+  } catch (error) {
+    return response.status(500).json({ error: 'Internal server error' });
+  }
+})
+
+app.get('/api/users/:userId/inventory/:region', validateUser, (request, response) => {
+  try {
+    const region = request.params.region.toUpperCase();
+    if (!validRegions.has(region)){
+      return response.status(400).json({ error: 'Region is invalid. Must be one of the following: ' + [...validRegions] });
+    }
+    const invCatByRegion = getInventoryCategoriesByRegion(request.user.user_id, region);
+
+    return response.status(200).json({'user' : request.user, 'inventoryCategoriesByRegion' : invCatByRegion});
+
+  } catch (error) {
+    return response.status(500).json({ error: 'Internal server error' });
+  }
+})
+
 app.listen(port, () => {
   console.log(`Example app listening on port ${port}`);
 });
+
+

@@ -1,6 +1,6 @@
 import { getUserById, upsertUser } from "./database/users.js";
 import {fetchUserByUsername, fetchUserInventory} from "./services/roblox.js"
-import {syncUserInventory, getInventoryCount, getInventoryByCategory, getInventoryByBodyRegion} from './database/inventory.js'
+import {syncUserInventory, getInventoryCount, getInventoryByCategory, getInventoryByBodyRegion, getInventoryCategoriesByRegion} from './database/inventory.js'
 
 const user = await fetchUserByUsername("chuuuyaaaaa");
 upsertUser(user);
@@ -23,4 +23,5 @@ console.log(items.length + ' total items in inventory');
 console.log(getInventoryCount(user.id) + ' inventory items');
 console.table(getInventoryByCategory(user.id));
 console.table(getInventoryByBodyRegion(user.id));
+console.table(getInventoryCategoriesByRegion(user.id, 'OTHER'));
 

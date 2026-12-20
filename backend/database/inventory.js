@@ -26,7 +26,7 @@ const countInventoryItemsSqlStatement = db.prepare(`SELECT COUNT(*)
                                         FROM UserInventory 
                                         WHERE user_id = ?`)
 
-const countInvByCatSqlStatement = db.prepare(`SELECT asset_type, count(asset_type) AS item_count 
+const countInvByCatSqlStatement = db.prepare(`SELECT asset_type, COUNT(asset_type) AS item_count 
                                     FROM Items 
                                     INNER JOIN UserInventory USING(asset_id)
                                     WHERE user_id = ?
@@ -34,13 +34,22 @@ const countInvByCatSqlStatement = db.prepare(`SELECT asset_type, count(asset_typ
                                     ORDER BY item_count DESC
                                     `)
 
-const countInvByBodySqlStatement = db.prepare(`SELECT body_region, count(body_region) AS region_count 
+const countInvByBodySqlStatement = db.prepare(`SELECT body_region, COUNT(body_region) AS region_count,  ROUND(100.0 * COUNT(body_region) / SUM(COUNT(body_region)) OVER(), 2) AS percentage
                                     FROM AssetTypes
                                     INNER JOIN Items USING(asset_type)
                                     INNER JOIN UserInventory USING(asset_id)
                                     WHERE user_id = ?
                                     GROUP BY body_region
                                     ORDER BY region_count DESC
+                                    `)
+
+const countInvCatByRegionSqlStatement = db.prepare(`SELECT asset_type, COUNT(asset_type) AS item_count
+                                    FROM AssetTypes
+                                    INNER JOIN Items USING(asset_type)
+                                    INNER JOIN UserInventory USING(asset_id)
+                                    WHERE user_id = ? AND body_region = ?
+                                    GROUP BY asset_type
+                                    ORDER BY item_count DESC
                                     `)
 
 export function syncUserInventory(userId, inventoryItems) {
@@ -72,4 +81,8 @@ export function getInventoryByCategory(userId) {
 
 export function getInventoryByBodyRegion(userId) {
     return countInvByBodySqlStatement.all(userId);
+}
+
+export function getInventoryCategoriesByRegion(userId, bodyRegion){
+    return countInvCatByRegionSqlStatement.all(userId, bodyRegion);
 }
