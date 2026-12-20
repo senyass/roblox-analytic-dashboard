@@ -1,4 +1,4 @@
-async function fetchUserByUsername(username) {
+export async function fetchUserByUsername(username) {
     try {
         const response = await fetch("https://users.roblox.com/v1/usernames/users", {
             method: "POST",
@@ -22,6 +22,41 @@ async function fetchUserByUsername(username) {
         console.error(error.message);
         throw error;
     }
-}
+};
 
-export default fetchUserByUsername;
+
+export async function fetchUserInventory(userId){
+    const url = new URL(`https://apis.roblox.com/cloud/v2/users/${userId}/inventory-items`);
+    url.searchParams.set("maxPageSize", 100);
+    try {
+        let result;
+        let pageToken = "";
+        const items = [];
+        do {
+            if (pageToken) {
+                url.searchParams.set("pageToken", pageToken);
+            }
+            const response = await fetch(url, {
+                headers: {
+                    "x-api-key": process.env.ROBLOX_API_KEY,
+                }
+            }, )
+            if (!response.ok) {
+                throw new Error(`Response status: ${response.status}`);
+            }
+            result = await response.json();
+
+            for (const item of result.inventoryItems){
+                items.push(item);
+            }
+
+            pageToken = result.nextPageToken;
+            
+        } while (pageToken && result.inventoryItems.length !== 0);
+
+        return items;
+    } catch (error) {
+        console.error(error.message);
+        throw error;
+    }
+}

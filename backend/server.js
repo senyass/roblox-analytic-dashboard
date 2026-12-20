@@ -1,6 +1,6 @@
 import express from 'express';
 import { getUserById, upsertUser } from "./database/users.js";
-import fetchUserByUsername from "./services/roblox.js"
+import {fetchUserByUsername, fetchUserInventory} from "./services/roblox.js"
 
 const app = express();
 const port = 3000;
