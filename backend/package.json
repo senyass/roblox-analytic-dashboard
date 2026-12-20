@@ -1,0 +1,26 @@
+{
+  "name": "roblox-analytic-dashboard",
+  "version": "1.0.0",
+  "description": "",
+  "homepage": "https://github.com/senyass/roblox-analytic-dashboard#readme",
+  "bugs": {
+    "url": "https://github.com/senyass/roblox-analytic-dashboard/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/senyass/roblox-analytic-dashboard.git"
+  },
+  "license": "ISC",
+  "author": "",
+  "type": "module",
+  "main": "server.js",
+  "directories": {
+    "doc": "docs"
+  },
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "dependencies": {
+    "express": "^5.3.0"
+  }
+}
