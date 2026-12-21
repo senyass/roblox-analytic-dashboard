@@ -2,20 +2,29 @@ import express from 'express';
 import { getUserById, upsertUser } from "./database/users.js";
 import {fetchUserByUsername, fetchUserInventory} from "./services/roblox.js"
 import { syncUserInventory, getInventoryCount, getInventoryByBodyRegion, getInventoryByCategory, getInventoryCategoriesByRegion } from './database/inventory.js';
+import path from 'path';
+import { rateLimit } from 'express-rate-limit';
 
 const app = express();
-const port = 3000;
+const port = process.env.PORT ?? 3000;
 
 const validRegions = new Set(['HEAD', 'TORSO', 'LEGS', 'OTHER'])
 
+const syncRateLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  limit: 5,
+  standardHeaders: 'draft-8',
+  legacyHeaders: false,
+  message: {
+    error: 'Too many searches! Please wait a minute before trying again.'
+  }
+});
+
 app.use(express.json());
 
+app.use(express.static(path.join(import.meta.dirname, '../frontend/dist')));
 
-app.get('/', (request, response) => {
-  response.send('Hello World!');
-})
-
-app.post('/api/users/sync', async (request, response) => {
+app.post('/api/users/sync', syncRateLimiter, async (request, response) => {
   try {
     const username = request.body?.username;
 
