@@ -28,6 +28,7 @@ export default function App() {
           400: 'Enter a Roblox username! :D',
           403: "I can't open this backpack!",
           404: "Who's that? :o",
+          429: "Woah, slow down! Try again in a minute :P"
         };
         setError(messages[response.status] ?? serverError);
         return;
