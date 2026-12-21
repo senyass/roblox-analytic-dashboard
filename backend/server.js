@@ -39,6 +39,10 @@ app.post('/api/users/sync', async (request, response) => {
       return response.status(404).json({ error: 'User not found' });
     }
 
+    if (error.message === 'Inventory access denied') {
+      return response.status(403).json({ error: 'Inventory access denied' });
+    }
+
     console.error('Error syncing user:', error);
     return response.status(500).json({ error: 'Internal server error' });
   }
@@ -93,5 +97,6 @@ app.get('/api/users/:userId/inventory/:region', validateUser, (request, response
 app.listen(port, () => {
   console.log(`Example app listening on port ${port}`);
 });
+
 
 

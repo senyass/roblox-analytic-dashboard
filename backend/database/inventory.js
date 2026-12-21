@@ -52,6 +52,12 @@ const countInvCatByRegionSqlStatement = db.prepare(`SELECT asset_type, COUNT(ass
                                     ORDER BY item_count DESC
                                     `)
 
+const checkInstanceSqlStatement = db.prepare(`
+    SELECT user_id, asset_id
+    FROM UserInventory
+    WHERE instance_id = ?
+`);
+
 export function syncUserInventory(userId, inventoryItems) {
     db.exec('BEGIN TRANSACTION SyncUserInventory;');
     try {

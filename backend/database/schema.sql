@@ -24,13 +24,13 @@ CREATE TABLE IF NOT EXISTS AssetTypes (
 );
 
 CREATE TABLE IF NOT EXISTS UserInventory (
-    instance_id INTEGER PRIMARY KEY,
+    instance_id INTEGER NOT NULL,
     user_id INTEGER NOT NULL REFERENCES Users(user_id),
     asset_id INTEGER NOT NULL REFERENCES Items(asset_id),
     acquire_time TEXT,
-    is_collectible INTEGER NOT NULL CHECK (is_collectible IN (0, 1))
+    is_collectible INTEGER NOT NULL CHECK (is_collectible IN (0, 1)),
+    PRIMARY KEY (user_id, instance_id)
 );
-
 
 CREATE TABLE IF NOT EXISTS UserFavoriteGames (
     user_id INTEGER NOT NULL REFERENCES Users(user_id),

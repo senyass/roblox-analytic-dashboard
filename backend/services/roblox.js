@@ -41,6 +41,9 @@ export async function fetchUserInventory(userId){
                     "x-api-key": process.env.ROBLOX_API_KEY,
                 }
             }, )
+            if (response.status === 403) {
+                throw new Error('Inventory access denied');
+            }
             if (!response.ok) {
                 throw new Error(`Response status: ${response.status}`);
             }
