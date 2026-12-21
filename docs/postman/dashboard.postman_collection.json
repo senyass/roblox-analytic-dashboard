@@ -1,0 +1,75 @@
+{
+  "info": {
+    "name": "Super Fun Roblox Dashboard",
+    "description": "Run the Express server locally. Set username, run Sync, then paste user.user_id from the response into userId. Choose HEAD, TORSO, LEGS or OTHER for region. The server handles Roblox authentication.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000",
+      "type": "string"
+    },
+    {
+      "key": "username",
+      "value": "chuuuyaaaaa",
+      "type": "string"
+    },
+    {
+      "key": "userId",
+      "value": "867027236",
+      "type": "string"
+    },
+    {
+      "key": "region",
+      "value": "TORSO",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Sync by username",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/users/sync",
+        "description": "Refresh a public inventory. The response contains user.user_id and inventoryCount.",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"username\": \"{{username}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Inventory analytics",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/users/{{userId}}/analytics",
+        "description": "Get inventoryCount, inventoryByCategory and inventoryByBodyRegion after syncing.",
+        "header": []
+      },
+      "response": []
+    },
+    {
+      "name": "Categories by region",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/users/{{userId}}/inventory/{{region}}",
+        "description": "Get inventoryCategoriesByRegion. Change region to try another part of the avatar.",
+        "header": []
+      },
+      "response": []
+    }
+  ]
+}
