@@ -8,6 +8,10 @@ import { rateLimit } from 'express-rate-limit';
 const app = express();
 const port = process.env.PORT ?? 3000;
 
+if (process.env.RENDER === 'true') {
+    app.set('trust proxy', 1);
+}
+
 const validRegions = new Set(['HEAD', 'TORSO', 'LEGS', 'OTHER'])
 
 const syncRateLimiter = rateLimit({
